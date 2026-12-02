@@ -12,6 +12,11 @@ jobs:
           node-version: 24
           cache: yarn
       - run: |
-          yarn add prettier \
-          && yarn install \
-          && npm exec prettier -- --check "**/*.{yaml,yml}"
+          if test -f package.json && grep '"prettier":' package.json && test -f yarn.lock; \
+          then yarn install && npm exec prettier -- --check "**/*.{yaml,yml}"; \
+          fi
+      # Lint with Biome if it looks like a Biome project
+      - run: |
+          if test -f package.json && grep '"@biomejs/biome' package.json && test -f yarn.lock; \
+          then yarn install && npm exec biome -- check --no-errors-on-unmatched $(git ls-files '*.yaml' '*.yml'); \
+          fi
